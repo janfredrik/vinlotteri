@@ -59,7 +59,7 @@ Bildene viser anonyme demodata.
 - **Årgang.** Året oppsummert som en story, sluppet av superadmin.
 - **Endringslogg.** Hver admin-handling, reservasjon og betalingsbekreftelse logges med tid, profilnavn og IP, per runde og samlet på `/admin/logg`.
 - **Teams-varsler.** Valgfrie meldinger når salget åpner, før det stenger og når vinnerne er trukket.
-- **Sesongtema og Excel-modus.** Jul, påske og halloween for kjøpssiden, og `/unc` viser runden som det gamle regnearket.
+- **Sesongtema og Excel-modus.** Jul, julekveld (siste trekning før jul), påske og halloween for kjøpssiden, og `/unc` viser runden som det gamle regnearket.
 
 ## Kom i gang
 

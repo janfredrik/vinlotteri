@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { prefersCalm } from "./Cheers";
 
 // Jul: a string of fairy lights hung under the header (and across the top of the big screen), the
@@ -156,4 +157,65 @@ export function starsFrom(el: HTMLElement, { scale = 1 }: { scale?: number } = {
     );
     flight.onfinish = () => star.remove();
   }
+}
+
+// Julekveld, the last draw before Christmas: the whole page becomes a winter night. Northern lights
+// over a starry sky, snow falling in two depths, and a snowy spruce ridge along the bottom with one
+// lit cabin. All of it sits behind the content and moves by transform only.
+
+const NIGHT = "#0b1626";
+
+// A spruce as stacked tiers, widest at the bottom, standing on y = base.
+function spruce(x: number, base: number, h: number) {
+  let d = "";
+  for (let k = 0; k < 4; k++) {
+    const top = base - h + k * h * 0.22;
+    const bottom = Math.min(base - h * 0.06, top + h * 0.38);
+    const half = h * (0.12 + k * 0.075);
+    d += `M${x} ${top}L${x + half} ${bottom}L${x - half} ${bottom}Z`;
+  }
+  return d + `M${x - h * 0.03} ${base - h * 0.07}h${h * 0.06}V${base}h${-h * 0.06}Z`;
+}
+
+// Fixed ridges so server and client draw the same: [x, height] on a 1600×220 strip.
+const BACK = [[40, 70], [95, 92], [170, 64], [260, 104], [330, 78], [420, 96], [520, 70], [610, 110], [700, 84], [800, 66], [880, 100], [990, 76], [1080, 112], [1170, 80], [1260, 96], [1350, 70], [1440, 106], [1530, 84], [1590, 72]];
+const FRONT = [[0, 120], [70, 150], [150, 110], [230, 136], [520, 124], [590, 160], [660, 118], [1180, 140], [1250, 112], [1330, 158], [1410, 126], [1490, 146], [1570, 118]];
+
+function Ridge() {
+  return (
+    <svg viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" className="julekveld-ridge">
+      <path d={BACK.map(([x, h]) => spruce(x, 200, h)).join("")} fill="#142740" />
+      <path d="M0 196C260 182 520 200 800 192s560-14 800 2V220H0Z" fill="#c9d6e6" />
+      <path d={FRONT.map(([x, h]) => spruce(x, 214, h)).join("")} fill="#08111e" />
+      {/* The cabin: a dark gable with one warm window, snow on the roof. */}
+      <g transform="translate(905 168)">
+        <path d="M0 22 26 2 52 22V44H0Z" fill="#0c1829" />
+        <path d="M-5 24 26 0 57 24 54 26 26 5-2 26Z" fill="#e6eef7" />
+        <rect className="julekveld-window" x="18" y="26" width="15" height="12" rx="1" fill="#f6c45a" />
+        <path d="M25.5 26v12M18 32h15" stroke="#0c1829" strokeWidth="1.4" />
+      </g>
+      <path d="M0 214C300 204 600 218 900 212s500-10 700 0V220H0Z" fill="#dfe8f2" />
+    </svg>
+  );
+}
+
+/** The winter night behind the buyer page. Purely decorative; still with reduced motion. */
+export function JulekveldNight() {
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const prev = meta?.content;
+    if (meta) meta.content = NIGHT;
+    return () => {
+      if (meta && prev) meta.content = prev;
+    };
+  }, []);
+  return (
+    <div aria-hidden="true" className="julekveld pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div className="julekveld-stars" />
+      <div className="julekveld-aurora" />
+      <div className="julekveld-snow julekveld-snow-far" />
+      <Ridge />
+      <div className="julekveld-snow julekveld-snow-near" />
+    </div>
+  );
 }

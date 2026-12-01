@@ -305,18 +305,18 @@ dialog::backdrop {
 }
 /* Jul: the sold squares are presents, red or green paper with a gold bow on top. The name stays
    cream on the paper, so no ribbon crosses it. */
-:is([data-season="jul"], [data-skjerm-season="jul"]) [data-status="sold"] {
+:is([data-season="jul"], [data-season="julekveld"], [data-skjerm-season="jul"]) [data-status="sold"] {
   background:
     repeating-linear-gradient(135deg, rgb(255 255 255 / 0.07) 0 3px, transparent 3px 9px),
     var(--color-wine);
 }
-:is([data-season="jul"], [data-skjerm-season="jul"]) [data-status="sold"]:is(:nth-child(5n + 1), :nth-child(7n + 3)) {
+:is([data-season="jul"], [data-season="julekveld"], [data-skjerm-season="jul"]) [data-status="sold"]:is(:nth-child(5n + 1), :nth-child(7n + 3)) {
   border-color: #1f4128;
   background:
     repeating-linear-gradient(45deg, rgb(255 255 255 / 0.07) 0 3px, transparent 3px 9px),
     var(--color-sage);
 }
-:is([data-season="jul"], [data-skjerm-season="jul"]) [data-status="sold"]::before {
+:is([data-season="jul"], [data-season="julekveld"], [data-skjerm-season="jul"]) [data-status="sold"]::before {
   content: "";
   position: absolute;
   top: 0;
@@ -340,6 +340,117 @@ dialog::backdrop {
 }
 @media (prefers-reduced-motion: reduce) {
   .jul-bulb { animation: none; }
+}
+/* Julekveld: the last draw before Christmas. Like halloween, night falls over the whole page by
+   inverting the tokens: snow-white ink on a deep winter blue, lantern red and candle gold. */
+:root:has([data-season="julekveld"]) {
+  color-scheme: dark;
+  --color-cream: #0b1626;
+  --color-white: #13233a;
+  --color-parchment: rgb(26 44 70 / 0.62);
+  --color-plum: #eef3f8;
+  --color-wine: #f0645a;
+  --color-wine-dark: #b8322c;
+  --color-gold: #f2c14e;
+  --color-gold-soft: #3d3214;
+  --color-sage: #74c48a;
+}
+/* The presents keep deep paper and white names, whatever the night did to the tokens. */
+[data-season="julekveld"] [data-status="sold"] {
+  --color-wine: #b3262f;
+  --color-wine-dark: #7a1620;
+  --color-sage: #2b6b3f;
+  color: #fff8ec;
+}
+/* Free squares are frosted panes: the sky and the snow show through. */
+[data-season="julekveld"] [data-status="available"] {
+  background-color: rgb(19 35 58 / 0.55);
+  border-color: rgb(238 243 248 / 0.12);
+}
+.julekveld {
+  background: linear-gradient(#060d18, #0b1626 45%, #14294a);
+}
+.julekveld-stars {
+  position: absolute;
+  inset: 0 0 30% 0;
+  background:
+    radial-gradient(1px 1px at 12px 30px, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 90px 110px, #fff8dc, transparent),
+    radial-gradient(1px 1px at 160px 60px, #dfe8ff, transparent),
+    radial-gradient(1.2px 1.2px at 210px 170px, #fff, transparent),
+    radial-gradient(1px 1px at 60px 200px, #fff, transparent);
+  background-size: 240px 240px;
+  mask-image: linear-gradient(#000, transparent);
+  animation: julekveld-twinkle 7s ease-in-out infinite alternate;
+}
+@keyframes julekveld-twinkle {
+  to { opacity: 0.55; }
+}
+/* Nordlys: two soft curtains that sway slowly across the top of the sky. */
+.julekveld-aurora {
+  position: absolute;
+  inset: -10% -25% auto -25%;
+  height: 55vh;
+  background:
+    radial-gradient(40% 50% at 30% 55%, rgb(80 220 160 / 0.38), transparent 70%),
+    radial-gradient(35% 45% at 62% 40%, rgb(70 190 200 / 0.28), transparent 70%),
+    radial-gradient(30% 40% at 78% 60%, rgb(150 110 220 / 0.22), transparent 70%);
+  filter: blur(24px);
+  transform-origin: 50% 0;
+  animation: julekveld-aurora 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes julekveld-aurora {
+  from { transform: translate3d(-6%, 0, 0) skewX(-8deg) scaleY(0.9); opacity: 0.75; }
+  to { transform: translate3d(6%, 3%, 0) skewX(10deg) scaleY(1.1); opacity: 1; }
+}
+.julekveld-ridge {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: clamp(120px, 24vh, 240px);
+}
+.julekveld-window {
+  animation: julekveld-candle 4s ease-in-out infinite;
+}
+@keyframes julekveld-candle {
+  0%, 100% { opacity: 1; }
+  40% { opacity: 0.82; }
+  55% { opacity: 0.95; }
+}
+/* Snow in two depths. Each layer is a tile of flakes one period taller than the window, sliding
+   down exactly one period per loop, so it never jumps. */
+.julekveld-snow {
+  position: absolute;
+  inset: calc(var(--tile) * -1) 0 0 calc(var(--tile) * -1);
+  background-size: var(--tile) var(--tile);
+  animation: julekveld-snow var(--fall) linear infinite;
+  will-change: transform;
+}
+.julekveld-snow-far {
+  --tile: 180px;
+  --fall: 14s;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 40px, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(1.2px 1.2px at 110px 20px, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 70px 130px, rgb(255 255 255 / 0.65), transparent),
+    radial-gradient(1.2px 1.2px at 150px 100px, rgb(255 255 255 / 0.55), transparent);
+}
+.julekveld-snow-near {
+  --tile: 300px;
+  --fall: 11s;
+  background-image:
+    radial-gradient(2.6px 2.6px at 40px 60px, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(2px 2px at 210px 30px, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(3px 3px at 140px 210px, rgb(255 255 255 / 0.85), transparent),
+    radial-gradient(2.2px 2.2px at 260px 160px, rgb(255 255 255 / 0.75), transparent);
+}
+@keyframes julekveld-snow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(var(--tile) * 0.2), var(--tile), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .julekveld-stars, .julekveld-aurora, .julekveld-window, .julekveld-snow { animation: none; }
 }
 [data-season="paske"] {
   --color-gold: #c99a1c;
@@ -408,12 +519,13 @@ dialog::backdrop {
 :is([data-season="halloween"], [data-skjerm-season="halloween"]) [data-cell]:nth-child(4n + 1) { animation-delay: -2.4s; }
 :is([data-season="halloween"], [data-skjerm-season="halloween"]) [data-cell]:nth-child(5n + 2) { animation-delay: -0.6s; animation-duration: 3.8s; }
 /* Winners keep their own set; on gold the ink has to be the dark, not bone. */
+[data-season="julekveld"] .animate-winner-glow,
 [data-season="halloween"] .animate-winner-glow {
   background: radial-gradient(120% 100% at 50% 40%, #fff1c4, var(--color-gold) 70%);
   color: var(--color-cream);
 }
-[data-season="halloween"] .animate-winner-glow svg,
-[data-season="halloween"] .animate-sweep { color: var(--color-cream); }
+:is([data-season="halloween"], [data-season="julekveld"]) .animate-winner-glow svg,
+:is([data-season="halloween"], [data-season="julekveld"]) .animate-sweep { color: var(--color-cream); }
 @media (prefers-reduced-motion: reduce) {
   :is([data-season="halloween"], [data-skjerm-season="halloween"]) [data-status="sold"] { animation: none; }
 }
@@ -625,6 +737,11 @@ dialog::backdrop {
   );
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 45%, transparent);
 }
+/* At night the light mixes above would put light ink on light paper; mix with the night instead. */
+:root:has(:is([data-season="halloween"], [data-season="julekveld"])) :is(.overtime-pill, .cell-held) {
+  background-color: color-mix(in srgb, var(--color-gold-soft) 70%, var(--color-white));
+}
+:root:has(:is([data-season="halloween"], [data-season="julekveld"])) .overtime-pill { color: var(--color-gold); }
 @keyframes overtime-flip {
   0%, 35% { transform: rotate(0deg); }
   43% { transform: rotate(190deg); }

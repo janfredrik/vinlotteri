@@ -39,7 +39,11 @@ describe("shouldNudge", () => {
 describe("seasonGreeting", () => {
   it("greets with the round's theme", () => {
     expect(seasonGreeting("halloween")).toBe("🎃 Knask eller knep!");
-    expect(seasonGreeting("jul")).toBe("🎄 God jul!");
+    expect(seasonGreeting("julekveld")).toBe("🌟 God jul og godt nyttår!");
+  });
+
+  it("leaves plain jul out of Teams", () => {
+    expect(seasonGreeting("jul")).toBeNull();
   });
 
   it("says nothing without a theme", () => {

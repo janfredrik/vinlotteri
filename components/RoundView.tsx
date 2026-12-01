@@ -21,7 +21,7 @@ import RulesButton from "./RulesButton";
 import Countdown, { formatLeft, useNow } from "@/components/Countdown";
 import { SeasonDrift, SeasonGreeting } from "./SeasonDecor";
 import { HalloweenNight } from "./HalloweenNight";
-import { JulLights } from "./JulDecor";
+import { JulLights, JulekveldNight } from "./JulDecor";
 import Chances from "./Chances";
 import { SEASON_OFF_COOKIE, roundSeason as seasonOf, seasonInfo, type Season } from "@/lib/season";
 import Receipt from "./Receipt";
@@ -489,8 +489,14 @@ export default function RoundView({
 
   return (
     <div className="space-y-6" data-season={season ?? undefined}>
-      {season === "halloween" ? <HalloweenNight /> : season && <SeasonDrift season={season} />}
-      {season === "jul" && <JulLights />}
+      {season === "halloween" ? (
+        <HalloweenNight />
+      ) : season === "julekveld" ? (
+        <JulekveldNight />
+      ) : (
+        season && <SeasonDrift season={season} />
+      )}
+      {(season === "jul" || season === "julekveld") && <JulLights />}
       <header className="flex items-start justify-between gap-3">
         <div>
           <RoundStepper current={round.title} {...neighbours} />

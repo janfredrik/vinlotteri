@@ -86,7 +86,9 @@ export default function BigScreen({
   const { state, connected } = useRoundState(roundId, initial);
   const { round, prizes, cells, draws } = state;
   const size = round.grid_size;
-  const season = roundSeason(round.theme);
+  const theme = roundSeason(round.theme);
+  // The room reads the screen from afar, so julekveld keeps jul's light board there.
+  const season = theme === "julekveld" ? "jul" : theme;
   const drawOf = useCallback((rank: number) => draws.find((d) => d.rank === rank), [draws]);
 
   /* ---------------------------------------------------------------- the scene player --- */

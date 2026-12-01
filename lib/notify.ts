@@ -139,10 +139,11 @@ function opened(roundId: number): Message | null {
   };
 }
 
-/** The round's seasonal greeting as the buyer page shows it ("🎃 Knask eller knep!"), if it has a theme. */
+/** The round's seasonal greeting for Teams, as the buyer page shows it ("🎃 Knask eller knep!"). */
 export function seasonGreeting(theme: string | null | undefined): string | null {
   const season = roundSeason(theme);
-  if (!season) return null;
+  // Plain jul runs for weeks; only julekveld, the last draw before Christmas, wishes God jul in Teams.
+  if (!season || season === "jul") return null;
   const { emoji, greeting } = seasonInfo(season);
   return `${emoji} ${greeting}`;
 }
