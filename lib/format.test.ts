@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrice, gridLabel, initials, kr, NAME_DISPLAY_MAX, normName } from "./format";
+import { formatPrice, gridLabel, initials, kr, NAME_DISPLAY_MAX, normName, parsePrice } from "./format";
 
 describe("gridLabel", () => {
   it("trims and cuts names to fit a grid square", () => {
@@ -25,6 +25,24 @@ describe("formatPrice", () => {
   it("uses a decimal comma and two decimals only when needed", () => {
     expect(formatPrice(169.9)).toBe("169,90");
     expect(formatPrice(170)).toBe("170");
+  });
+});
+
+describe("parsePrice", () => {
+  it("parses empty strings as null and accepts Norwegian formatting", () => {
+    expect(parsePrice("")).toEqual({ ok: true, value: null });
+    expect(parsePrice("   ")).toEqual({ ok: true, value: null });
+    expect(parsePrice("199")).toEqual({ ok: true, value: 199 });
+    expect(parsePrice("169,90")).toEqual({ ok: true, value: 169.9 });
+    expect(parsePrice("199,-")).toEqual({ ok: true, value: 199 });
+    expect(parsePrice("kr 199,-")).toEqual({ ok: true, value: 199 });
+    expect(parsePrice("1 299,50 kr")).toEqual({ ok: true, value: 1299.5 });
+  });
+
+  it("rejects non-numeric or negative prices instead of turning them into null", () => {
+    expect(parsePrice("gratis").ok).toBe(false);
+    expect(parsePrice("-50").ok).toBe(false);
+    expect(parsePrice("12,34,56").ok).toBe(false);
   });
 });
 

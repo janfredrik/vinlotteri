@@ -97,3 +97,69 @@ describe("correcting a winning square afterwards", () => {
     expect([d.winner_cell_id, d.row, d.col, d.winner_name]).toEqual([null, null, null, "Kari"]);
   });
 });
+
+describe("confirming a held cell", () => {
+  it("refuses to confirm once the round is settled, and allows it again if unsettled", () => {
+    const id = repo.createRound({ title: "Settled hold test" });
+    repo.setRoundStatus(id, "open");
+    const hold = repo.holdCell(id, 1, 1, "Ola", false);
+    expect(hold.ok).toBe(true);
+
+    repo.setRoundStatus(id, "settled");
+    expect(repo.confirmCell(id, hold.cellId!)).toBe(false);
+    expect(repo.getCells(id).find((c) => c.id === hold.cellId)?.status).toBe("held");
+
+    repo.setRoundStatus(id, "drawn");
+    expect(repo.confirmCell(id, hold.cellId!)).toBe(true);
+    expect(repo.getCells(id).find((c) => c.id === hold.cellId)?.status).toBe("sold");
+  });
+});
+
+describe("swapping prize choices between winners", () => {
+  it("lets two winners free and swap their prizes and returns status to drawn", () => {
+    const id = repo.createRound({ title: "Swap test" });
+    repo.setRoundStatus(id, "open");
+    const p1 = repo.addPrize(id, { name: "Rødvin" });
+    const p2 = repo.addPrize(id, { name: "Hvitvin" });
+    repo.adminAssignCell(id, 1, 1, "Ola", true);
+    repo.adminAssignCell(id, 1, 2, "Kari", true);
+    repo.setRoundStatus(id, "closed");
+
+    repo.physicalDraw(id, 1, 1, 1);
+    expect(repo.choosePrize(id, 1, p1)).toBeNull();
+    repo.physicalDraw(id, 2, 1, 2); // last prize (p2) auto-assigned
+    expect(repo.syncAfterChoice(id)).toBe("drawn");
+
+    // Free both, then swap
+    expect(repo.choosePrize(id, 1, null)).toBeNull();
+    expect(repo.syncAfterChoice(id)).toBe("closed");
+    expect(repo.choosePrize(id, 2, null)).toBeNull();
+    expect(repo.choosePrize(id, 1, p2)).toBeNull();
+    expect(repo.choosePrize(id, 2, p1)).toBeNull();
+    expect(repo.syncAfterChoice(id)).toBe("drawn");
+
+    expect(repo.getDraws(id).map((d) => [d.rank, d.prize_id])).toEqual([
+      [1, p2],
+      [2, p1],
+    ]);
+  });
+});
+
+describe("clearing a cell in admin", () => {
+  it("refuses to clear a square that has won a draw until the draw is cleared", () => {
+    const id = repo.createRound({ title: "Clear winner test" });
+    repo.setRoundStatus(id, "open");
+    repo.addPrize(id, { name: "Rødvin" });
+    repo.adminAssignCell(id, 1, 1, "Ola", true);
+    const cell = repo.getCells(id).find((c) => c.row === 1 && c.col === 1)!;
+    repo.setRoundStatus(id, "closed");
+    repo.physicalDraw(id, 1, 1, 1);
+
+    expect(repo.adminClearCell(id, cell.id)).toBe(false);
+    expect(repo.getCells(id).find((c) => c.id === cell.id)?.status).toBe("sold");
+
+    repo.clearDraw(id, 1);
+    expect(repo.adminClearCell(id, cell.id)).toBe(true);
+    expect(repo.getCells(id).find((c) => c.id === cell.id)?.status).toBe("available");
+  });
+});

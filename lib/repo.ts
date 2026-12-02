@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { normName } from "./format";
+import { BUYER_NAME_MAX, normName } from "./format";
 import { computeMoney } from "./money";
 import { makeSeed, seededRolls } from "./draw";
 import { vinmonopoletImage } from "./vinmonopolet";
@@ -319,8 +319,6 @@ export interface HoldResult {
   cellId?: number;
 }
 
-const BUYER_NAME_MAX = 40;
-
 export function holdCell(
   roundId: number,
   row: number,
@@ -371,9 +369,10 @@ export function confirmCell(roundId: number, cellId: number): boolean {
   const res = db
     .prepare(
       `UPDATE cells SET status = 'sold', paid = 1, paid_marked_at = ?, hold_expires_at = NULL
-       WHERE id = ? AND round_id = ? AND status = 'held'`,
+       WHERE id = ? AND round_id = ? AND status = 'held'
+         AND EXISTS (SELECT 1 FROM rounds WHERE id = ? AND status != 'settled')`,
     )
-    .run(nowIso(), cellId, roundId);
+    .run(nowIso(), cellId, roundId, roundId);
   return (res.changes as number) > 0;
 }
 
@@ -535,12 +534,14 @@ export function mergeNames(norms: string[], name: string): number[] {
   return [...touched];
 }
 
-export function adminClearCell(roundId: number, cellId: number): void {
-  db.prepare(
+export function adminClearCell(roundId: number, cellId: number): boolean {
+  const res = db.prepare(
     `UPDATE cells SET status = 'available', buyer_name = NULL, buyer_name_norm = NULL,
       buyer_contact = NULL, paid = 0, paid_marked_at = NULL, hold_expires_at = NULL, wishes = NULL
-     WHERE id = ? AND round_id = ?`,
-  ).run(cellId, roundId);
+     WHERE id = ? AND round_id = ?
+       AND NOT EXISTS (SELECT 1 FROM draws WHERE round_id = ? AND winner_cell_id = ?)`,
+  ).run(cellId, roundId, roundId, cellId);
+  return (res.changes as number) > 0;
 }
 
 /* ---------------------------------------------------------------- prizes --- */

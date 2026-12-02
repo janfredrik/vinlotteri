@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import Link from "next/link";
 import type { PublicCell, RoundState } from "@/lib/types";
 import { useRoundState } from "@/lib/useRoundState";
-import { NAME_DISPLAY_MAX, formatPhone, formatPrice, gridLabel, normName } from "@/lib/format";
+import { BUYER_NAME_MAX, formatPhone, formatPrice, gridLabel, normName } from "@/lib/format";
 import { vinmonopoletImage } from "@/lib/vinmonopolet";
 import { weekdayTime } from "@/lib/datetime";
 import { ME_EVENT, chooseMe, useMe } from "@/lib/me";
@@ -426,7 +426,7 @@ export default function UncView({
   const knownNames = useMemo(() => {
     const names = new Map<string, string>();
     for (const n of [me, ...cells.map((c) => c.name)]) {
-      if (n && n.trim().length <= NAME_DISPLAY_MAX) names.set(normName(n), n.trim());
+      if (n && n.trim()) names.set(normName(n), n.trim());
     }
     return [...names.values()];
   }, [cells, me]);
@@ -872,7 +872,7 @@ function CellEditor({
     <input
       ref={inputRef}
       value={value}
-      maxLength={NAME_DISPLAY_MAX}
+      maxLength={BUYER_NAME_MAX}
       autoCapitalize="words"
       autoComplete="off"
       spellCheck={false}

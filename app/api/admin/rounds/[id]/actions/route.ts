@@ -262,8 +262,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     case "cellClear": {
       const cellId = num(body.cellId);
       if (cellId == null) return NextResponse.json({ error: "Mangler rute." }, { status: 400 });
+      if (getDraws(roundId).some((d) => d.winner_cell_id === cellId))
+        return conflict("Ruten har vunnet i trekningen. Nullstill trekningen først hvis den skal frigis.");
       const was = cellById(cellId);
-      adminClearCell(roundId, cellId);
+      if (!adminClearCell(roundId, cellId)) return conflict("Ruten kunne ikke frigis.");
       if (was && was.status !== "available") log(`Frigjorde ${squareWithBuyer(was)}`, { cellId, buyer: was.buyer_name, paid: !!was.paid });
       break;
     }

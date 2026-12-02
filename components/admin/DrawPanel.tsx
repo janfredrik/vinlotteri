@@ -150,7 +150,7 @@ export default function DrawPanel({
   const choose = (rank: number, prizeId: number | null) =>
     run(async () => {
       await roundAction(roundId, { type: "choosePrize", rank, prizeId });
-      setPickFor(null);
+      if (prizeId != null) setPickFor(null);
       reload();
     });
 
@@ -193,6 +193,7 @@ export default function DrawPanel({
               rank={choosing.rank}
               name={choosing.winner_name ?? ""}
               prizes={unclaimedPrizes(prizes, draws, choosing.rank)}
+              otherClaimed={draws.some((d) => d.rank !== choosing.rank && d.winner_name && d.prize_id != null)}
               wished={wishedPrize(cellOf(choosing), prizes, draws, choosing.rank)}
               wishes={parseWishes(cellOf(choosing)?.wishes)
                 .map((id) => prizes.find((p) => p.id === id))
@@ -370,7 +371,7 @@ export default function DrawPanel({
                             {prize ? (
                               <>
                                 <span className="min-w-0 truncate">Valgte {prizeLabel(prize)}</span>
-                                {!locked && !choosing && (
+                                {!locked && (
                                   <button type="button" disabled={busy} onClick={() => choose(rank, null)} className={`${btn.quiet} text-xs`}>
                                     Bytt
                                   </button>
@@ -519,6 +520,7 @@ function ChoosePrize({
   rank,
   name,
   prizes,
+  otherClaimed,
   wished,
   wishes,
   busy,
@@ -530,6 +532,8 @@ function ChoosePrize({
   rank: number;
   name: string;
   prizes: Prize[];
+  /** Another winner already holds a prize, so freeing theirs is an option if swapping. */
+  otherClaimed: boolean;
   /** The winner's most wanted prize that is still left. */
   wished?: { prize: Prize; place: number };
   /** Their whole wish list, most wanted first. */
@@ -545,7 +549,11 @@ function ChoosePrize({
     <div className="rounded-xl border border-gold/60 bg-white p-5 shadow-[0_8px_24px_-14px_rgba(123,30,59,0.35)]">
       <h3 className="font-display text-2xl font-semibold text-wine">Hvilken premie vil {name} ha?</h3>
       <p className="mt-1 text-sm text-plum/80">
-        {rank}. vinner velger blant {prizes.length === 1 ? "den siste premien" : `de ${prizes.length} premiene som er igjen`}.
+        {prizes.length === 1
+          ? otherClaimed
+            ? "Bare denne premien er ledig. Trykk «Bytt» på en annen vinner under for å bytte premier mellom dem."
+            : `${rank}. vinner får den siste premien.`
+          : `${rank}. vinner velger blant de ${prizes.length} premiene som er igjen.`}
       </p>
       {wished && (
         <div className="mt-4 rounded-lg bg-gold-soft/40 p-3">

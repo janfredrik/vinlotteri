@@ -9,7 +9,7 @@ import { useKeyboardArea } from "@/lib/useKeyboardArea";
 import { formatPhone, formatPrice } from "@/lib/format";
 import { vinmonopoletImage } from "@/lib/vinmonopolet";
 import { PoletLink, PrizeDialog, PrizeThumb, type PrizeView } from "./PrizeViewer";
-import { NAME_DISPLAY_MAX, gridLabel, normName } from "@/lib/format";
+import { BUYER_NAME_MAX, NAME_DISPLAY_MAX, gridLabel, normName } from "@/lib/format";
 import { ME_EVENT, chooseMe, useMe } from "@/lib/me";
 import { weekdayTime } from "@/lib/datetime";
 import Grid, { Crown, type GridCell } from "./Grid";
@@ -138,16 +138,20 @@ export default function RoundView({
     toastTimer.current = setTimeout(() => setToast(null), Math.max(4000, msg.length * 70));
   }, []);
 
-  // Every reservation gone (paid elsewhere, or freed by the organiser) while the dialog lists
-  // them: close it rather than show "0 lodd", and keep any message as a toast.
+  // Every reservation gone (paid elsewhere, or freed by the organiser), or the round settled,
+  // while the dialog lists them: close it rather than show "0 lodd" or a dead payment button,
+  // and keep any message as a toast.
   useEffect(() => {
-    if (!dialogOpen || step === "form" || holds.length || busy) return;
+    if (!dialogOpen || step === "form" || busy) return;
+    if (holds.length && round.status !== "settled") return;
     setDialogOpen(false);
     if (error) {
       flash(error, "info");
       setError(null);
+    } else if (round.status === "settled") {
+      flash("Runden er gjort opp.", "info");
     }
-  }, [dialogOpen, step, holds.length, busy, error, flash]);
+  }, [dialogOpen, step, holds.length, round.status, busy, error, flash]);
 
   const wins = useMemo(() => {
     const m = new Map<string, number>();
@@ -277,7 +281,7 @@ export default function RoundView({
       return;
     }
     // Logged in: you buy as yourself unless you type something else.
-    if (me) setName(me.slice(0, NAME_DISPLAY_MAX));
+    if (me) setName(me);
     setPicked({ row: cell.row, col: cell.col });
     setStep("form");
     setDialogOpen(true);
@@ -308,7 +312,7 @@ export default function RoundView({
   }
 
   async function confirmAll() {
-    if (!holds.length) return;
+    if (!holds.length || round.status === "settled") return;
     setBusy(true);
     setError(null);
     // Each square on its own: one the organiser freed mustn't block paying for the rest. A refused
@@ -630,7 +634,7 @@ export default function RoundView({
           </section>
 
           {/* Pending holds */}
-          {holds.length > 0 && (
+          {holds.length > 0 && round.status !== "settled" && (
             <section className="rounded-xl border border-gold bg-gold-soft/30 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -878,15 +882,17 @@ export default function RoundView({
                   <label className="block text-sm">
                     <span className="flex items-baseline justify-between text-plum/70">
                       <span>Navn eller initialer</span>
-                      <span className={name.length >= NAME_DISPLAY_MAX ? "text-wine" : "text-plum/60"}>
-                        {name.length}/{NAME_DISPLAY_MAX}
-                      </span>
+                      {[...name.trim()].length > NAME_DISPLAY_MAX && (
+                        <span className="text-xs text-plum/60">
+                          Vises som «{gridLabel(name)}»
+                        </span>
+                      )}
                     </span>
                     <input
                       data-autofocus
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      maxLength={NAME_DISPLAY_MAX}
+                      maxLength={BUYER_NAME_MAX}
                       autoComplete="off"
                       enterKeyHint="go"
                       aria-invalid={!!error || undefined}
@@ -895,7 +901,7 @@ export default function RoundView({
                       placeholder="F.eks. Ola N"
                     />
                     <span className="text-xs text-plum/60">
-                      Kort navn eller initialer.
+                      Kort navn eller initialer. Rutenettet viser de {NAME_DISPLAY_MAX} første tegnene.
                     </span>
                   </label>
                   {pickedGone ? (
@@ -1011,7 +1017,7 @@ export default function RoundView({
                 )}
                 <button
                   onClick={confirmAll}
-                  disabled={busy || !holds.length}
+                  disabled={busy || !holds.length || round.status === "settled"}
                   className="mt-3 w-full rounded-lg bg-wine py-2.5 font-semibold text-cream disabled:opacity-50"
                 >
                   {busy ? "Sender…" : `Jeg har betalt Kr ${round.ticket_price * holds.length},-`}

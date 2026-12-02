@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { roundAction } from "@/lib/adminApi";
 import { fmt, weekdayTime } from "@/lib/datetime";
 import Grid, { type GridCell } from "@/components/Grid";
-import { NAME_DISPLAY_MAX, gridLabel } from "@/lib/format";
-import { kr } from "@/lib/format";
+import { BUYER_NAME_MAX, gridLabel, kr } from "@/lib/format";
 import type { AdminRoundState } from "@/lib/adminTypes";
 import type { Cell } from "@/lib/types";
 import { ConfirmButton, ErrorNote, IconCheck, btn, useAction } from "./ui";
@@ -179,6 +178,7 @@ export default function Sales({
       <CellDialog
         cell={sel}
         cells={cells}
+        won={!!sel && draws.some((d) => d.winner_cell_id === sel.id)}
         knownNames={state.knownNames}
         locked={locked}
         canRename={!locked || fixable}
@@ -260,6 +260,7 @@ function LockIcon({ open, className }: { open: boolean; className: string }) {
 function CellDialog({
   cell,
   cells,
+  won,
   knownNames,
   locked,
   canRename,
@@ -270,6 +271,7 @@ function CellDialog({
 }: {
   cell: Cell | null;
   cells: Cell[];
+  won: boolean;
   knownNames: string[];
   locked: boolean;
   canRename: boolean;
@@ -330,13 +332,17 @@ function CellDialog({
                   </button>
                 )}
                 <div className="pt-1 text-center">
-                  <ConfirmButton
-                    question={`Frigi ${c.col}-${c.row}?`}
-                    confirmLabel="Ja, frigi"
-                    onConfirm={() => done({ type: "cellClear", cellId: c.id })}
-                  >
-                    Frigi ruten
-                  </ConfirmButton>
+                  {won ? (
+                    <p className="text-xs text-plum/70">Ruten har vunnet. Nullstill trekningen først hvis den skal frigis.</p>
+                  ) : (
+                    <ConfirmButton
+                      question={`Frigi ${c.col}-${c.row}?`}
+                      confirmLabel="Ja, frigi"
+                      onConfirm={() => done({ type: "cellClear", cellId: c.id })}
+                    >
+                      Frigi ruten
+                    </ConfirmButton>
+                  )}
                 </div>
               </>
             )}
@@ -366,11 +372,10 @@ function CellDialog({
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    maxLength={NAME_DISPLAY_MAX}
+                    maxLength={BUYER_NAME_MAX}
                     autoFocus
                     className="mt-1 block w-full rounded-lg border border-plum/20 bg-white px-3 py-2 text-base"
                   />
-                  <span className="mt-1 block text-xs font-normal text-plum/70">Maks {NAME_DISPLAY_MAX} tegn.</span>
                 </label>
                 <button type="submit" disabled={busy || name.trim().length < 2} className={`${btn.primary} w-full`}>
                   Tildel og marker betalt

@@ -53,6 +53,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   if (action === "confirm") {
+    if (round.status === "settled")
+      return NextResponse.json(
+        { error: "Runden er allerede gjort opp. Kontakt arrangøren hvis du har betalt." },
+        { status: 409 },
+      );
     const cellId = num(body.cellId);
     if (cellId == null || !holdIds.includes(cellId))
       return NextResponse.json({ error: "Fant ikke reservasjonen din." }, { status: 409 });

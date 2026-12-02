@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { api, imageFrom, roundAction, uploadPrizeImage } from "@/lib/adminApi";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, parsePrice } from "@/lib/format";
 import { varenummerFromUrl, vinmonopoletImage } from "@/lib/vinmonopolet";
 import type { AdminRoundState } from "@/lib/adminTypes";
 import type { Prize } from "@/lib/types";
@@ -167,10 +167,12 @@ export default function Prizes({
   /** Add the draft as a new prize, or – once added – save the form onto that prize. */
   async function commit() {
     const d = draftRef.current;
+    const price = parsePrice(d.price);
+    if (!price.ok) throw new Error(price.error);
     const prize = {
       varenummer: d.varenummer.replace(/\D/g, "") || null,
       name: d.name,
-      price: d.price === "" ? null : Number(d.price.replace(",", ".")),
+      price: price.value,
       volume: d.volume || null,
       category: d.category || null,
       image_url: d.image_url || null,
@@ -538,6 +540,16 @@ function PrizeTotal({ prizes }: { prizes: Prize[] }) {
   );
 }
 
+function prizeFormFrom(prize: Prize) {
+  return {
+    name: prize.name,
+    price: prize.price != null ? String(prize.price).replace(".", ",") : "",
+    volume: prize.volume ?? "",
+    varenummer: prize.varenummer ?? "",
+    category: prize.category ?? "",
+  };
+}
+
 function PrizeRow({
   prize,
   first,
@@ -558,19 +570,27 @@ function PrizeRow({
   highlight?: boolean;
 }) {
   const [edit, setEdit] = useState(false);
-  const [f, setF] = useState({
-    name: prize.name,
-    price: prize.price != null ? String(prize.price).replace(".", ",") : "",
-    volume: prize.volume ?? "",
-    varenummer: prize.varenummer ?? "",
-    category: prize.category ?? "",
-  });
+  const [f, setF] = useState(() => prizeFormFrom(prize));
   const [image, setImage] = useState(prize.image_url);
-  const img = image || vinmonopoletImage(prize.varenummer);
+  const img = (edit ? image : prize.image_url) || vinmonopoletImage(prize.varenummer);
   const { run, busy, error, setError } = useAction();
   const title = prize.name || `Varenr. ${prize.varenummer ?? "?"}`;
 
   const [reading, setReading] = useState(false);
+
+  function openEdit() {
+    setF(prizeFormFrom(prize));
+    setImage(prize.image_url);
+    setError(null);
+    setEdit(true);
+  }
+
+  function cancelEdit() {
+    setF(prizeFormFrom(prize));
+    setImage(prize.image_url);
+    setError(null);
+    setEdit(false);
+  }
 
   /** A new photo of the prize. */
   async function takeImage(file: File) {
@@ -587,13 +607,18 @@ function PrizeRow({
 
   async function save(ev: React.FormEvent) {
     ev.preventDefault();
+    const price = parsePrice(f.price);
+    if (!price.ok) {
+      setError(price.error);
+      return;
+    }
     const ok = await run(() =>
       roundAction(roundId, {
         type: "prizeUpdate",
         prizeId: prize.id,
         patch: {
           name: f.name,
-          price: f.price === "" ? null : Number(f.price.replace(",", ".")),
+          price: price.value,
           volume: f.volume || null,
           varenummer: f.varenummer.replace(/\D/g, "") || null,
           category: f.category || null,
@@ -689,7 +714,7 @@ function PrizeRow({
               </>
             )}
             {!edit ? (
-              <button type="button" onClick={() => setEdit(true)} className={btn.quiet}>
+              <button type="button" onClick={openEdit} className={btn.quiet}>
                 Endre
               </button>
             ) : (
@@ -697,7 +722,7 @@ function PrizeRow({
                 <button type="submit" form={`pz-${prize.id}`} disabled={busy || reading} className={`${btn.quiet} font-semibold text-wine`}>
                   Lagre
                 </button>
-                <button type="button" onClick={() => setEdit(false)} className={btn.quiet}>
+                <button type="button" onClick={cancelEdit} className={btn.quiet}>
                   Avbryt
                 </button>
               </>
