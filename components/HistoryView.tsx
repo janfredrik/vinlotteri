@@ -6,6 +6,7 @@ import { normName } from "@/lib/format";
 import { roundYear } from "@/lib/datetime";
 import { MeSquare, YouChip } from "./MeSquare";
 import { Crown } from "./Grid";
+import GitHubFooter from "./GitHubFooter";
 import Receipt, { KR_INT, kr, signed } from "./Receipt";
 import { prizeOfDraw } from "@/lib/phases";
 import { featuredWrapped, isWrappedOpen } from "@/lib/wrapped";
@@ -71,12 +72,15 @@ export default async function HistoryPage({ ar }: { ar?: string }) {
 
   if (rows.length === 0) {
     return (
-      <div className="space-y-3">
-        <h1 className="font-display text-3xl font-semibold text-wine">Historikk</h1>
-        <p className="max-w-prose text-plum/70">
-          Ingen runder er trukket ennå. Når første trekning er registrert, dukker vinnere, potten og
-          statistikk opp her av seg selv.
-        </p>
+      <div className="space-y-10">
+        <div className="space-y-3">
+          <h1 className="font-display text-3xl font-semibold text-wine">Historikk</h1>
+          <p className="max-w-prose text-plum/70">
+            Ingen runder er trukket ennå. Når første trekning er registrert, dukker vinnere, potten og
+            statistikk opp her av seg selv.
+          </p>
+        </div>
+        <GitHubFooter />
       </div>
     );
   }
@@ -132,6 +136,8 @@ export default async function HistoryPage({ ar }: { ar?: string }) {
       <Leaderboards stats={stats} me={me} />
 
       <RoundLedger rows={rows} me={me} withYear={withYear} />
+
+      <GitHubFooter />
     </div>
   );
 }

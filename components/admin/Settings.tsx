@@ -141,12 +141,7 @@ export default function Settings({
               <Field label="Arrangør">
                 <input className={input} value={form.organizer_name} onChange={(e) => set("organizer_name", e.target.value)} autoComplete="name" />
               </Field>
-              <Field
-                label="Vippsnummer"
-                required
-                hint={errors.vipps_number ? undefined : "Kjøperne betaler hit. Uten det kan salget ikke åpne."}
-                error={errors.vipps_number}
-              >
+              <Field label="Vippsnummer" required error={errors.vipps_number}>
                 <input
                   className={`${input} tabular-nums ${errors.vipps_number ? invalid : ""}`}
                   value={form.vipps_number}

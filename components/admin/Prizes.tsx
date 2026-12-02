@@ -296,10 +296,7 @@ export default function Prizes({
 
   return (
     <div className="space-y-4">
-      <div>
-        <h3 className="font-display text-lg font-semibold text-plum">Premier</h3>
-        <p className="text-sm text-plum/70">Den som trekkes først velger først, og arrangerer neste runde.</p>
-      </div>
+      <h3 className="font-display text-lg font-semibold text-plum">Premier</h3>
 
       <ol className="space-y-2">
         {state.prizes.map((p, i) => (
