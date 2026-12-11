@@ -736,7 +736,9 @@ export default function RoundView({
                           }}
                         />
                       ) : (
-                        <div className="h-14 w-10 shrink-0" />
+                        <div className="flex h-14 w-10 shrink-0 items-center justify-center">
+                          {d.prizeId && <span className="text-2xl">🍾</span>}
+                        </div>
                       )}
                       <div className="min-w-0">
                         {d.winnerName ? (
