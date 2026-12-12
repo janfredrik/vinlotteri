@@ -8,6 +8,7 @@ import { getCells, getDraws, getPrizes, getRound, normName } from "./repo";
 import { kr } from "./format";
 import { weekdayTime } from "./datetime";
 import { roundSeason, seasonInfo } from "./season";
+import { wrappedYearForRound } from "./wrapped";
 import type { Round, RoundStatus } from "./types";
 
 function webhookUrls(): string[] {
@@ -129,14 +130,23 @@ function opened(roundId: number): Message | null {
   const facts: [string, string][] = [];
   if (round.organizer_name) facts.push(["Arrangør", round.organizer_name]);
   if (prizes.length) facts.push(["Premier", prizes.map((p) => p.name || "ukjent premie").join(", ")]);
+  const lines: string[] = [];
   const greeting = seasonGreeting(round.theme);
+  if (greeting) lines.push(greeting);
+  const wrapYear = wrappedYearForRound(roundId);
+  if (wrapYear != null) lines.push(openedWrappedLine(wrapYear));
   return {
     roundId,
     title: `🍷 Loddsalget er åpent – ${name(round)}`,
-    lines: greeting ? [greeting] : undefined,
+    lines: lines.length ? lines : undefined,
     facts,
     linkLabel: "Kjøp lodd",
   };
+}
+
+/** Extra line appended to the opening notification on the year's chosen final round. */
+export function openedWrappedLine(year: number): string {
+  return `🎁 Årets siste runde – pakk opp Årgang ${year} på rundesiden.`;
 }
 
 /** The round's seasonal greeting for Teams, as the buyer page shows it ("🎃 Knask eller knep!"). */
@@ -197,22 +207,7 @@ function drawn(roundId: number): Message | null {
   return { roundId, title: `🏆 Vinnerne er trukket – ${name(round)}`, lines, linkLabel: "Se vinnerne" };
 }
 
-function wrapped(roundId: number, year: number): Message {
-  return {
-    roundId,
-    title: `🍷 Årgang ${year} er tappet`,
-    lines: ["Året i Vinlotteri er oppsummert: vinnerne, rutene, pengene og din egen årgang."],
-    linkLabel: "Smak på året",
-    path: `/wrapped/${year}`,
-  };
-}
-
 /* ---------------------------------------------------------------- triggers --- */
-
-/** Call when the year's Wrapped is released from /superadmin; keyed on the year, so only once. */
-export function onWrappedReleased(roundId: number, year: number): void {
-  notifyOnce(roundId, `wrapped:${year}`, () => wrapped(roundId, year));
-}
 
 /** Call after the round's status has been changed. */
 export function onStatusChange(roundId: number, status: RoundStatus): void {

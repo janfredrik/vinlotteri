@@ -25,6 +25,7 @@ import { JulLights, JulekveldNight } from "./JulDecor";
 import Chances from "./Chances";
 import { SEASON_OFF_COOKIE, roundSeason as seasonOf, seasonInfo, type Season } from "@/lib/season";
 import Receipt from "./Receipt";
+import WrappedGift from "./wrapped/WrappedGift";
 import { type LocalHold, readLocalHolds, reconcileHolds, writeLocalHolds } from "@/lib/localHolds";
 
 type Step = "form" | "reserved" | "pay";
@@ -65,12 +66,14 @@ export default function RoundView({
   initialMe,
   initialSeasonOff,
   neighbours,
+  wrappedYear = null,
 }: {
   roundId: number;
   initial: RoundState;
   initialMe: string | null;
   initialSeasonOff: Season | null;
   neighbours: { prev: RoundLink | null; next: RoundLink | null };
+  wrappedYear?: number | null;
 }) {
   const { state, refresh, connected } = useRoundState(roundId, initial);
   const me = useMe(initialMe);
@@ -611,6 +614,8 @@ export default function RoundView({
               </button>
             </div>
           )}
+
+          {wrappedYear != null && <WrappedGift year={wrappedYear} roundId={roundId} />}
 
           {/* Grid */}
           <section>

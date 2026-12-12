@@ -27,6 +27,8 @@ function migrate(conn: DatabaseSync): void {
   if (!columns("cells").has("wishes")) conn.exec("ALTER TABLE cells ADD COLUMN wishes TEXT");
   if (!columns("audit_log").has("ip")) conn.exec("ALTER TABLE audit_log ADD COLUMN ip TEXT");
   if (!columns("draws").has("skipped")) conn.exec("ALTER TABLE draws ADD COLUMN skipped INTEGER NOT NULL DEFAULT 0");
+  if (!columns("wrapped_releases").has("final_round_id"))
+    conn.exec("ALTER TABLE wrapped_releases ADD COLUMN final_round_id INTEGER REFERENCES rounds(id) ON DELETE SET NULL");
 }
 
 const globalForDb = globalThis as unknown as { __vlDb?: DatabaseSync };

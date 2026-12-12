@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seasonGreeting, shouldNudge } from "./notify";
+import { openedWrappedLine, seasonGreeting, shouldNudge } from "./notify";
 
 // Friday 2026-10-16, local time.
 const at = (h: number, m: number) => new Date(2026, 9, 16, h, m);
@@ -50,5 +50,12 @@ describe("seasonGreeting", () => {
     expect(seasonGreeting("none")).toBeNull();
     expect(seasonGreeting("auto")).toBeNull();
     expect(seasonGreeting(null)).toBeNull();
+  });
+});
+
+describe("openedWrappedLine", () => {
+  it("mentions the year and points to the round page", () => {
+    expect(openedWrappedLine(2026)).toContain("Årgang 2026");
+    expect(openedWrappedLine(2026)).toContain("rundesiden");
   });
 });

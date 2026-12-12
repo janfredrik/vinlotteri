@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { buildRoundState, hostFacts } from "@/lib/repo";
 import { qrDataUri } from "@/lib/vipps";
+import { wrappedYearForRound } from "@/lib/wrapped";
 import BigScreen from "@/components/BigScreen";
 
 export const dynamic = "force-dynamic";
@@ -31,5 +32,5 @@ export default async function ScreenPage({ params }: { params: Promise<{ id: str
     }
   }
 
-  return <BigScreen roundId={id} initial={state} hosts={hostFacts(id)} buy={buy} />;
+  return <BigScreen roundId={id} initial={state} hosts={hostFacts(id)} buy={buy} wrappedYear={wrappedYearForRound(id)} />;
 }

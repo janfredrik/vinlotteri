@@ -8,6 +8,7 @@ process.env.DB_PATH = join(dir, "test.sqlite");
 
 const { db } = await import("./db");
 const repo = await import("./repo");
+const wrapped = await import("./wrapped");
 
 /** Like scripts/import-loddark.mjs: settled, with an ISO date, inserted after the live rounds. */
 function importOld(title: string, date: string): number {
@@ -161,5 +162,20 @@ describe("clearing a cell in admin", () => {
     repo.clearDraw(id, 1);
     expect(repo.adminClearCell(id, cell.id)).toBe(true);
     expect(repo.getCells(id).find((c) => c.id === cell.id)?.status).toBe("available");
+  });
+});
+
+describe("wrapped final round", () => {
+  it("opens Årgang immediately when a final round is chosen (even as draft), and closes when cleared", () => {
+    const id = repo.createRound({ title: "Uke 50 – 2026" });
+
+    expect(wrapped.isWrappedOpen(2026)).toBe(false);
+    wrapped.setWrappedFinalRound(2026, id);
+    expect(wrapped.wrappedYearForRound(id)).toBe(2026);
+    expect(wrapped.isWrappedOpen(2026)).toBe(true);
+
+    wrapped.setWrappedFinalRound(2026, null);
+    expect(wrapped.wrappedYearForRound(id)).toBeNull();
+    expect(wrapped.isWrappedOpen(2026)).toBe(false);
   });
 });

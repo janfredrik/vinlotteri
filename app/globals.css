@@ -530,6 +530,51 @@ dialog::backdrop {
   :is([data-season="halloween"], [data-skjerm-season="halloween"]) [data-status="sold"] { animation: none; }
 }
 
+/* Gift parcel for opening Årgang on the year's final round (components/wrapped/WrappedGift.tsx). */
+.gift-parcel {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.045) 0 4px,
+    transparent 4px 14px
+  );
+}
+.gift-parcel:hover .gift-bow {
+  animation: gift-wiggle 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes gift-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-9deg) scale(1.06); }
+  55% { transform: rotate(7deg) scale(1.06); }
+  80% { transform: rotate(-3deg) scale(1.02); }
+}
+.gift-parcel[data-opening="true"] {
+  animation: gift-pop 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.gift-parcel[data-opening="true"] .gift-ribbon-x {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease-out;
+  transform: translateY(-50%) scaleX(0);
+  opacity: 0;
+}
+.gift-parcel[data-opening="true"] .gift-ribbon-y {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease-out;
+  transform: translateX(-50%) scaleY(0);
+  opacity: 0;
+}
+.gift-parcel[data-opening="true"] .gift-bow {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease-out;
+  transform: translateY(-18px) rotate(-18deg) scale(1.25);
+  opacity: 0;
+}
+@keyframes gift-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.025); box-shadow: 0 22px 48px -18px rgba(194, 147, 58, 0.55); }
+  100% { transform: scale(0.985); opacity: 0.85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-parcel:hover .gift-bow,
+  .gift-parcel[data-opening="true"] { animation: none; }
+}
+
 /* Halloween on the storskjerm stays light, for a room reading it from afar: wine turns aubergine,
    gold turns pumpkin, and the sold squares are the same lit pumpkins. */
 [data-skjerm-season="halloween"] {

@@ -224,15 +224,22 @@ export function LabelCard({ w }: { w: YearWrap }) {
 }
 
 export function PeopleCard({ w, active }: { w: YearWrap; active: boolean }) {
+  const tile =
+    w.people <= 30
+      ? "h-[5cqmin] w-[5cqmin] rounded-[0.8cqmin]"
+      : w.people <= 60
+        ? "h-[3.6cqmin] w-[3.6cqmin] rounded-[0.6cqmin]"
+        : "h-[2.6cqmin] w-[2.6cqmin] rounded-[0.5cqmin]";
+  const gap = w.people <= 30 ? "gap-[1.4cqmin]" : w.people <= 60 ? "gap-[1.1cqmin]" : "gap-[0.8cqmin]";
   return (
     <Page>
       <Rise>
         <h2 className="wr-h">Tappet av</h2>
       </Rise>
       <Rise i={1} className="my-auto py-[4cqmin]">
-        <div aria-hidden="true" className="flex flex-wrap gap-[1.4cqmin]">
+        <div aria-hidden="true" className={`flex flex-wrap ${gap}`}>
           {Array.from({ length: w.people }, (_, k) => (
-            <span key={k} className="h-[5cqmin] w-[5cqmin] rounded-[0.8cqmin] bg-[var(--wr-print)] opacity-90" />
+            <span key={k} className={`${tile} bg-[var(--wr-print)] opacity-90`} />
           ))}
         </div>
         <p className="wr-h mt-[5cqmin]">
@@ -335,6 +342,12 @@ export function TerroirCard({ w }: { w: YearWrap }) {
 export function RelayCard({ w }: { w: YearWrap }) {
   const top = w.topOrganizer!;
   const lead = new Set(top.names.map((x) => x.trim().toLowerCase()));
+  const relayText =
+    w.relay.length <= 18
+      ? "wr-body leading-[1.75]"
+      : w.relay.length <= 32
+        ? "wr-small leading-[1.55]"
+        : "text-[clamp(0.75rem,2.7cqmin,1.1rem)] leading-[1.42]";
   return (
     <Page>
       <Rise>
@@ -342,7 +355,7 @@ export function RelayCard({ w }: { w: YearWrap }) {
         <p className="wr-body wr-soft mt-[2cqmin]">Den som trekkes først, arrangerer neste uke. Slik gikk pinnen i år:</p>
       </Rise>
       <Rise i={1} className="my-auto py-[4cqmin]">
-        <p className="wr-body leading-[1.75]">
+        <p className={relayText}>
           {w.relay.map((name, i) => (
             <span key={i}>
               <span className="whitespace-nowrap">
@@ -477,8 +490,18 @@ export function DryCard({ w }: { w: YearWrap }) {
 /* --------------------------------------------------------- personal part --- */
 
 export function YouCard({ p, w }: { p: PersonWrap; w: YearWrap }) {
-  // Every lodd as a little square, the winning ones inked in gold: the year at a glance.
+  // Every lodd as a little square, the winning ones inked in gold: scaled so even 100+ lodd fit.
   const lodd = Array.from({ length: p.lodd }, (_, i) => i < p.wins);
+  const [tile, gap] =
+    p.lodd <= 24
+      ? ["h-[4.6cqmin] w-[4.6cqmin] rounded-[0.7cqmin]", "gap-[1.1cqmin]"]
+      : p.lodd <= 48
+        ? ["h-[3.5cqmin] w-[3.5cqmin] rounded-[0.6cqmin]", "gap-[0.9cqmin]"]
+        : p.lodd <= 80
+          ? ["h-[2.7cqmin] w-[2.7cqmin] rounded-[0.5cqmin]", "gap-[0.75cqmin]"]
+          : p.lodd <= 130
+            ? ["h-[2.1cqmin] w-[2.1cqmin] rounded-[0.4cqmin]", "gap-[0.6cqmin]"]
+            : ["h-[1.6cqmin] w-[1.6cqmin] rounded-[0.35cqmin]", "gap-[0.45cqmin]"];
   return (
     <Page>
       <Rise className="flex items-center gap-[3cqmin]">
@@ -486,11 +509,11 @@ export function YouCard({ p, w }: { p: PersonWrap; w: YearWrap }) {
         <h2 className="wr-h">Din årgang, {p.name}</h2>
       </Rise>
       <Rise i={1} className="my-auto py-[4cqmin]">
-        <div aria-hidden="true" className="flex flex-wrap gap-[1.1cqmin]">
+        <div aria-hidden="true" className={`flex flex-wrap ${gap}`}>
           {lodd.map((won, k) => (
             <span
               key={k}
-              className={`h-[4.6cqmin] w-[4.6cqmin] rounded-[0.7cqmin] ${won ? "bg-[var(--wr-print)]" : "border border-current/35"}`}
+              className={`${tile} ${won ? "bg-[var(--wr-print)]" : "border border-current/35"}`}
             />
           ))}
         </div>
@@ -620,16 +643,42 @@ export function SkippedCard({ name, year }: { name: string; year: number }) {
   );
 }
 
-export function CloseCard({ w, onRestart, big }: { w: YearWrap; onRestart: () => void; big: boolean }) {
+export function CloseCard({
+  w,
+  onRestart,
+  big,
+  qr = null,
+  backHref,
+  backLabel = "Se historikken",
+}: {
+  w: YearWrap;
+  onRestart: () => void;
+  big: boolean;
+  qr?: string | null;
+  backHref: string;
+  backLabel?: string;
+}) {
   return (
     <div className="flex h-full items-center justify-center p-[7cqmin]">
       <div className="flex flex-col items-center text-center">
         <Crown className="wr-print h-[7cqmin] w-[10cqmin]" />
-        <h2 className="wr-name mt-[4cqmin]">Skål for {w.year + 1}</h2>
-        <p className="wr-body wr-soft mt-[3cqmin] max-w-[70cqmin]">
-          {big ? "Takk for i år, alle sammen." : "Ta gjerne skjermbilde av årgangen din og del den i kanalen."}
+        <h2 className="wr-name mt-[3cqmin]">Skål for {w.year + 1}</h2>
+        <p className="wr-body wr-soft mt-[2.5cqmin] max-w-[70cqmin]">
+          {big && qr
+            ? "Takk for i år! Skann koden for å se din egen årgang på mobilen."
+            : "Takk for i år, alle sammen."}
         </p>
-        <div className="mt-[7cqmin] flex flex-wrap items-center justify-center gap-[3cqmin]">
+        {big && qr && (
+          <div className="mt-[4cqmin] rounded-2xl bg-white p-[2cqmin] shadow-[0_20px_44px_-22px_rgba(0,0,0,0.7)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={qr}
+              alt={`QR-kode til Årgang ${w.year}`}
+              className="block h-[24cqmin] w-[24cqmin]"
+            />
+          </div>
+        )}
+        <div className={`${big && qr ? "mt-[4.5cqmin]" : "mt-[7cqmin]"} flex flex-wrap items-center justify-center gap-[3cqmin]`}>
           <button
             type="button"
             onClick={(e) => {
@@ -641,11 +690,11 @@ export function CloseCard({ w, onRestart, big }: { w: YearWrap; onRestart: () =>
             Smak en gang til
           </button>
           <Link
-            href={`/historikk?ar=${w.year}`}
+            href={backHref}
             onClick={(e) => e.stopPropagation()}
             className="wr-body inline-flex min-h-12 items-center rounded-full bg-[var(--wr-print)] px-[5cqmin] py-[2cqmin] font-semibold text-plum focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--wr-ink)]"
           >
-            Se historikken
+            {backLabel}
           </Link>
         </div>
       </div>

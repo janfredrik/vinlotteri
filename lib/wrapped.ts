@@ -250,29 +250,80 @@ export function loadYear(year: number): { rounds: WrapRound[]; earlier: Set<stri
 
 /* ------------------------------------------------------------- release --- */
 
-function releasedYears(): Set<number> {
-  const rows = db.prepare("SELECT year FROM wrapped_releases").all() as { year: number }[];
-  return new Set(rows.map((r) => Number(r.year)));
+function wrappedReleases(): Map<number, number | null> {
+  const rows = db.prepare("SELECT year, final_round_id FROM wrapped_releases").all() as {
+    year: number;
+    final_round_id: number | null;
+  }[];
+  return new Map(rows.map((r) => [Number(r.year), r.final_round_id == null ? null : Number(r.final_round_id)]));
 }
 
 /** The first year with an Årgang. Earlier years were imported from the spreadsheet and stay in /historikk. */
 export const FIRST_WRAPPED_YEAR = 2026;
 
-/** Years that can have an Årgang (drawn rounds, from FIRST_WRAPPED_YEAR), newest first. Each opens
- *  only when the superadmin releases it. */
-export function wrappedYears(): { year: number; open: boolean; released: boolean }[] {
-  const released = releasedYears();
-  const years = [...new Set(listRounds().filter(done).map(roundYear))].filter((y) => y >= FIRST_WRAPPED_YEAR);
-  return years.map((year) => ({ year, released: released.has(year), open: released.has(year) }));
+export interface WrappedYearInfo {
+  year: number;
+  open: boolean;
+  hasDrawn: boolean;
+  finalRoundId: number | null;
+  rounds: { id: number; title: string; status: Round["status"] }[];
+}
+
+/**
+ * Years that can have an Årgang (any round from FIRST_WRAPPED_YEAR), newest first.
+ * A year opens as soon as superadmin picks a final round (even while that round is still a draft),
+ * provided the year has at least one drawn round.
+ */
+export function wrappedYears(): WrappedYearInfo[] {
+  const releases = wrappedReleases();
+  const byYear = new Map<number, Round[]>();
+  for (const r of listRounds()) {
+    const y = roundYear(r);
+    if (y < FIRST_WRAPPED_YEAR) continue;
+    const list = byYear.get(y);
+    if (list) list.push(r);
+    else byYear.set(y, [r]);
+  }
+  return [...byYear.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([year, list]) => {
+      const hasDrawn = list.some(done);
+      const hasRow = releases.has(year);
+      const finalRoundId = releases.get(year) ?? null;
+      const open = hasRow && hasDrawn;
+      return {
+        year,
+        open,
+        hasDrawn,
+        finalRoundId,
+        rounds: list.map((r) => ({ id: r.id, title: r.title, status: r.status })),
+      };
+    });
 }
 
 export function isWrappedOpen(year: number): boolean {
   return wrappedYears().some((y) => y.year === year && y.open);
 }
 
-export function setWrappedReleased(year: number, released: boolean): void {
-  if (released) db.prepare("INSERT OR IGNORE INTO wrapped_releases (year) VALUES (?)").run(year);
-  else db.prepare("DELETE FROM wrapped_releases WHERE year = ?").run(year);
+/** Choose (or clear) the round that closes the year and opens its Årgang once drawn. */
+export function setWrappedFinalRound(year: number, roundId: number | null): void {
+  if (roundId == null) {
+    db.prepare("DELETE FROM wrapped_releases WHERE year = ?").run(year);
+  } else {
+    db.prepare(
+      `INSERT INTO wrapped_releases (year, final_round_id, released_at)
+       VALUES (?, ?, datetime('now'))
+       ON CONFLICT(year) DO UPDATE SET final_round_id = excluded.final_round_id, released_at = datetime('now')`,
+    ).run(year, roundId);
+  }
+}
+
+/** The Årgang year if `roundId` is chosen as that year's final round, else null. */
+export function wrappedYearForRound(roundId: number): number | null {
+  const row = db.prepare("SELECT year FROM wrapped_releases WHERE final_round_id = ?").get(roundId) as
+    | { year: number }
+    | undefined;
+  return row ? Number(row.year) : null;
 }
 
 /** The year to feature on /historikk: a current-year release, or last year's through January. */
@@ -282,10 +333,4 @@ export function featuredWrapped(now = new Date()): number | null {
   if (open.some((w) => w.year === y)) return y;
   if (now.getMonth() === 0 && open.some((w) => w.year === y - 1)) return y - 1;
   return null;
-}
-
-/** The last drawn round of a year, which carries the release notification. */
-export function lastRoundOf(year: number): number | null {
-  const r = listRounds().find((x) => done(x) && roundYear(x) === year);
-  return r?.id ?? null;
 }

@@ -41,11 +41,17 @@ export default function WrappedStory({
   person,
   me,
   big,
+  qr = null,
+  backHref,
+  backLabel = "Se historikken",
 }: {
   wrap: YearWrap;
   person: PersonWrap | null;
   me: string | null;
   big: boolean;
+  qr?: string | null;
+  backHref: string;
+  backLabel?: string;
 }) {
   const router = useRouter();
   const cards = useMemo<Card[]>(() => {
@@ -68,9 +74,13 @@ export default function WrappedStory({
         list.push({ id: "deg", tone: "red", render: () => <ChooseCard year={w.year} /> });
       }
     }
-    list.push({ id: "skal", tone: "plum", render: () => <CloseCard w={w} big={big} onRestart={() => setAt(0)} /> });
+    list.push({
+      id: "skal",
+      tone: "plum",
+      render: () => <CloseCard w={w} big={big} qr={qr} backHref={backHref} backLabel={backLabel} onRestart={() => setAt(0)} />,
+    });
     return list;
-  }, [w, person, me, big]);
+  }, [w, person, me, big, qr, backHref, backLabel]);
 
   const [at, setAt] = useState(0);
   const index = Math.min(at, cards.length - 1);
@@ -91,7 +101,7 @@ export default function WrappedStory({
     if (location.hash !== hash) history.replaceState(null, "", `${location.pathname}${location.search}${hash}`);
   }, [index]);
 
-  const exit = useCallback(() => router.push(`/historikk?ar=${w.year}`), [router, w.year]);
+  const exit = useCallback(() => router.push(backHref), [router, backHref]);
 
   // The page behind the story shouldn't scroll on a phone.
   useEffect(() => {
@@ -202,8 +212,8 @@ export default function WrappedStory({
               </button>
             )}
             <Link
-              href={`/historikk?ar=${w.year}`}
-              aria-label="Lukk og gå til historikken"
+              href={backHref}
+              aria-label={`Lukk (${backLabel.toLowerCase()})`}
               className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
             >
               <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">

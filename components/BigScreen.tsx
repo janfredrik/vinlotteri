@@ -76,12 +76,15 @@ export default function BigScreen({
   initial,
   hosts = {},
   buy,
+  wrappedYear = null,
 }: {
   roundId: number;
   initial: RoundState;
   hosts?: Record<string, HostFacts>;
   /** The round's own page and a QR to it, shown while sales are open. */
   buy?: Buy;
+  /** Set when this round is chosen as the year's final round. */
+  wrappedYear?: number | null;
 }) {
   const { state, connected } = useRoundState(roundId, initial);
   const { round, prizes, cells, draws } = state;
@@ -300,7 +303,14 @@ export default function BigScreen({
             : "Trekningen er ferdig";
 
   return (
-    <Stage rootRef={rootRef} connected={connected} title={round.title} roundId={roundId} season={season}>
+    <Stage
+      rootRef={rootRef}
+      connected={connected}
+      title={round.title}
+      roundId={roundId}
+      season={season}
+      wrappedYear={finished ? wrappedYear : null}
+    >
       <div className="grid h-full grid-cols-[auto_minmax(0,1fr)] gap-[5cqh]">
         <StageGrid size={size} cells={cells} wins={wins} aim={aim} />
 
@@ -368,6 +378,7 @@ function Stage({
   title,
   roundId,
   season,
+  wrappedYear,
   children,
 }: {
   rootRef: React.RefObject<HTMLDivElement | null>;
@@ -375,6 +386,7 @@ function Stage({
   title: string;
   roundId: number;
   season?: Season | null;
+  wrappedYear?: number | null;
   children: React.ReactNode;
 }) {
   const [awake, setAwake] = useState(true);
@@ -493,41 +505,55 @@ function Stage({
                 <span className="text-[1.8cqh] font-semibold text-wine">Mistet forbindelsen, kobler til igjen …</span>
               )}
             </p>
-            <div className={`flex shrink-0 items-center gap-2 transition-opacity duration-500 ${awake || needsClick ? "" : "pointer-events-none opacity-0"}`}>
-              {needsClick ? (
-                <button type="button" onClick={turnOn} className={`${ctrl} gap-2 px-4 text-sm font-semibold text-wine`}>
-                  <SpeakerIcon on /> Slå på lyd
+            <div className="flex shrink-0 items-center gap-2">
+              {wrappedYear != null && (
+                <a
+                  href={`/wrapped/${wrappedYear}?vis=storskjerm&fra=${encodeURIComponent(`/runde/${roundId}/skjerm`)}`}
+                  onClick={() => {
+                    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+                  }}
+                  className="flex h-11 items-center gap-2 rounded-full bg-plum px-4 text-sm font-semibold text-cream shadow-[0_10px_24px_-12px_rgba(44,10,20,0.85)] transition-colors hover:bg-wine"
+                >
+                  <Crown className="h-3 w-4 text-gold" />
+                  Årgang {wrappedYear}
+                </a>
+              )}
+              <div className={`flex shrink-0 items-center gap-2 transition-opacity duration-500 ${awake || needsClick ? "" : "pointer-events-none opacity-0"}`}>
+                {needsClick ? (
+                  <button type="button" onClick={turnOn} className={`${ctrl} gap-2 px-4 text-sm font-semibold text-wine`}>
+                    <SpeakerIcon on /> Slå på lyd
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => (pref === "on" ? savePref("off") : turnOn())}
+                    aria-label={muted ? "Slå på lyd" : "Slå av lyd"}
+                    aria-pressed={!muted}
+                    className={`${ctrl} w-11`}
+                  >
+                    <SpeakerIcon on={!muted} />
+                  </button>
+                )}
+                <button type="button" onClick={toggleFull} aria-label={full ? "Avslutt fullskjerm" : "Fullskjerm"} className={`${ctrl} w-11`}>
+                  <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    {full ? <path d="M8 3v5H3m14 0h-5V3m0 14v-5h5M3 12h5v5" /> : <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />}
+                  </svg>
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => (pref === "on" ? savePref("off") : turnOn())}
-                  aria-label={muted ? "Slå på lyd" : "Slå av lyd"}
-                  aria-pressed={!muted}
+                {/* Back to the round page, out of fullscreen first. */}
+                <a
+                  href={`/runde/${roundId}`}
+                  onClick={() => {
+                    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+                  }}
+                  aria-label="Avslutt storskjerm"
+                  title="Avslutt storskjerm"
                   className={`${ctrl} w-11`}
                 >
-                  <SpeakerIcon on={!muted} />
-                </button>
-              )}
-              <button type="button" onClick={toggleFull} aria-label={full ? "Avslutt fullskjerm" : "Fullskjerm"} className={`${ctrl} w-11`}>
-                <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                  {full ? <path d="M8 3v5H3m14 0h-5V3m0 14v-5h5M3 12h5v5" /> : <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />}
-                </svg>
-              </button>
-              {/* Back to the round page, out of fullscreen first. */}
-              <a
-                href={`/runde/${roundId}`}
-                onClick={() => {
-                  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-                }}
-                aria-label="Avslutt storskjerm"
-                title="Avslutt storskjerm"
-                className={`${ctrl} w-11`}
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                  <path d="m5 5 10 10M15 5 5 15" />
-                </svg>
-              </a>
+                  <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                    <path d="m5 5 10 10M15 5 5 15" />
+                  </svg>
+                </a>
+              </div>
             </div>
           </header>
           <div className="mt-[3cqh] min-h-0 flex-1">{children}</div>
