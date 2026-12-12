@@ -34,7 +34,7 @@ export default function WrappedGift({ year, roundId }: { year: number; roundId: 
       href={href}
       onClick={handleClick}
       data-opening={opening ? "true" : undefined}
-      className="gift-parcel group relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-plum px-5 py-4 text-cream shadow-[0_18px_40px_-22px_rgba(44,10,20,0.9)] transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine sm:px-6 sm:py-5"
+      className="gift-parcel group relative grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 overflow-hidden rounded-2xl bg-plum px-5 py-4 text-cream shadow-[0_18px_40px_-22px_rgba(44,10,20,0.9)] transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine sm:flex sm:px-6 sm:py-5"
     >
       {/* Horizontal and vertical gold satin ribbons */}
       <span
@@ -49,7 +49,7 @@ export default function WrappedGift({ year, roundId }: { year: number; roundId: 
       {/* Bow knot on the ribbon crossing */}
       <span
         aria-hidden="true"
-        className="gift-bow relative z-10 flex h-12 w-12 shrink-0 items-center justify-center sm:h-14 sm:w-14"
+        className="gift-bow relative z-10 row-span-2 flex h-12 w-12 shrink-0 items-center justify-center sm:h-14 sm:w-14"
       >
         <svg viewBox="0 0 64 64" className="h-full w-full drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]" fill="none">
           {/* Left and right ribbon tails */}
@@ -86,7 +86,7 @@ export default function WrappedGift({ year, roundId }: { year: number; roundId: 
         </span>
       </span>
 
-      <span className="relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-plum shadow-[0_6px_16px_-8px_rgba(0,0,0,0.65)] transition-colors group-hover:bg-gold-soft">
+      <span className="relative z-10 inline-flex shrink-0 items-center justify-self-start gap-1.5 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-plum shadow-[0_6px_16px_-8px_rgba(0,0,0,0.65)] transition-colors group-hover:bg-gold-soft">
         {opening ? "Pakker opp…" : "Pakk opp"}
         {!opening && (
           <svg

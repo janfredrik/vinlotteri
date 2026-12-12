@@ -847,7 +847,7 @@ export default function RoundView({
               </p>
             ) : null}
             {round.notes && (
-              <p className="whitespace-pre-wrap rounded-lg bg-gold-soft/30 px-3 py-2 text-sm text-plum/70 [overflow-wrap:anywhere]">
+              <p className="whitespace-pre-wrap rounded-xl border border-plum/10 bg-white px-4 py-3 text-sm text-plum/80 shadow-sm [overflow-wrap:anywhere]">
                 {round.notes}
               </p>
             )}

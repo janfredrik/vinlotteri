@@ -538,6 +538,12 @@ dialog::backdrop {
     transparent 4px 14px
   );
 }
+/* The night themes invert plum and cream, so the parcel brings its own red paper and cream ink. */
+:root:has(:is([data-season="halloween"], [data-season="julekveld"])) .gift-parcel {
+  --color-plum: #7a1620;
+  --color-cream: #fff8ec;
+  --color-gold-soft: #e7cf9c;
+}
 .gift-parcel:hover .gift-bow {
   animation: gift-wiggle 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
