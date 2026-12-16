@@ -418,18 +418,18 @@ dialog::backdrop {
   40% { opacity: 0.82; }
   55% { opacity: 0.95; }
 }
-/* Snow in two depths. Each layer is a tile of flakes one period taller than the window, sliding
-   down exactly one period per loop, so it never jumps. */
+/* Snow in two depths. Each layer is a tile of flakes, sliding five periods down and one across per
+   loop: whole periods both ways, so the loop seam never shows. */
 .julekveld-snow {
   position: absolute;
-  inset: calc(var(--tile) * -1) 0 0 calc(var(--tile) * -1);
+  inset: calc(var(--tile) * -5) 0 0 calc(var(--tile) * -1);
   background-size: var(--tile) var(--tile);
   animation: julekveld-snow var(--fall) linear infinite;
   will-change: transform;
 }
 .julekveld-snow-far {
   --tile: 180px;
-  --fall: 14s;
+  --fall: 70s;
   background-image:
     radial-gradient(1.5px 1.5px at 20px 40px, rgb(255 255 255 / 0.7), transparent),
     radial-gradient(1.2px 1.2px at 110px 20px, rgb(255 255 255 / 0.6), transparent),
@@ -438,7 +438,7 @@ dialog::backdrop {
 }
 .julekveld-snow-near {
   --tile: 300px;
-  --fall: 11s;
+  --fall: 55s;
   background-image:
     radial-gradient(2.6px 2.6px at 40px 60px, rgb(255 255 255 / 0.9), transparent),
     radial-gradient(2px 2px at 210px 30px, rgb(255 255 255 / 0.8), transparent),
@@ -447,7 +447,7 @@ dialog::backdrop {
 }
 @keyframes julekveld-snow {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(calc(var(--tile) * 0.2), var(--tile), 0); }
+  to { transform: translate3d(var(--tile), calc(var(--tile) * 5), 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .julekveld-stars, .julekveld-aurora, .julekveld-window, .julekveld-snow { animation: none; }
