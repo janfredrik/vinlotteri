@@ -182,6 +182,18 @@ function nudge(roundId: number): Message | null {
   };
 }
 
+function fewLeft(roundId: number): Message | null {
+  const s = salesFacts(roundId);
+  if (!s) return null;
+  return {
+    roundId,
+    title: `🍷 Bare ${s.free} lodd igjen – ${name(s.round)}`,
+    lines: [s.round.sales_close_at ? `Salget stenger ${weekdayTime(s.round.sales_close_at)} – sikre deg et lodd!` : "Sikre deg et lodd før de er borte!"],
+    facts: s.facts,
+    linkLabel: "Kjøp lodd",
+  };
+}
+
 function drawn(roundId: number): Message | null {
   const round = getRound(roundId);
   if (!round) return null;
@@ -238,6 +250,19 @@ export function shouldNudge(
   return close.getTime() - now.getTime() > HOUR;
 }
 
+/** "Bare 8 lodd igjen" fires when this few squares are still free (not held or sold). */
+export const FEW_LEFT = 8;
+
+/** Whether an open round gets the "bare N lodd igjen" reminder: some but at most FEW_LEFT free, before sales close. */
+export function shouldWarnFewLeft(
+  r: { sales_close_at: string | null; free: number; total: number },
+  now: Date,
+): boolean {
+  if (r.total === 0 || r.free === 0 || r.free > FEW_LEFT) return false;
+  const close = r.sales_close_at ? Date.parse(r.sales_close_at) : NaN;
+  return Number.isNaN(close) || close > now.getTime();
+}
+
 /** Local calendar date. */
 function localDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -259,19 +284,23 @@ export function checkDeadlines(now = Date.now()): void {
   }
 }
 
-/** The 11:00 nudge on closing day when less than half the tickets are sold; once per round and deadline. */
+/**
+ * Count-based messages for open rounds: the 11:00 nudge on closing day when less than half is sold
+ * (once per deadline), and "bare N lodd igjen" (once per round).
+ */
 function checkNudges(now: Date): void {
   const rounds = db
     .prepare(
       `SELECT r.id, r.sales_close_at,
-              SUM(c.status = 'sold') AS sold, COUNT(c.round_id) AS total
+              SUM(c.status = 'sold') AS sold, SUM(c.status = 'available') AS free, COUNT(c.round_id) AS total
          FROM rounds r LEFT JOIN cells c ON c.round_id = r.id
-        WHERE r.status = 'open' AND r.sales_close_at IS NOT NULL
+        WHERE r.status = 'open'
         GROUP BY r.id`,
     )
-    .all() as { id: number; sales_close_at: string; sold: number | null; total: number }[];
+    .all() as { id: number; sales_close_at: string | null; sold: number | null; free: number | null; total: number }[];
   for (const r of rounds) {
     if (shouldNudge({ ...r, sold: r.sold ?? 0 }, now))
       notifyOnce(r.id, `nudge:${r.sales_close_at}`, () => nudge(r.id));
+    if (shouldWarnFewLeft({ ...r, free: r.free ?? 0 }, now)) notifyOnce(r.id, "fewleft", () => fewLeft(r.id));
   }
 }

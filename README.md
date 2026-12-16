@@ -104,7 +104,7 @@ Alt settes i `.env`. Se [`.env.example`](.env.example) for kommentarer.
 | `APP_URL` | Offentlig adresse, brukt i lenker, QR-plakat og Teams-meldinger. |
 | `SUPERADMIN_PIN` | Egen PIN for `/superadmin`. Tom betyr at siden er stengt. |
 | `VINMONOPOLET_API_KEY` | Gratis nøkkel fra [api.vinmonopolet.no](https://api.vinmonopolet.no) som fyller inn premienavnet. Bilder virker uten. |
-| `TEAMS_WEBHOOK_URL` | Én eller flere kommaseparerte Teams-webhooks. |
+| `TEAMS_WEBHOOK_URL` | Én eller flere kommaseparerte Teams-webhooks. Uten den sendes ingen Teams-varsler. |
 | `TZ` | Tidssone, standard `Europe/Oslo`. |
 | `DEV_ORIGINS` | Bare for utvikling: IP-er som får bruke `npm run dev` fra andre enheter. |
 
@@ -158,6 +158,7 @@ Lag webhook-URL-en i Teams: kanalen → **…** → **Workflows** → «Post to 
 - loddsalget åpner, med arrangør og premier
 - det er én time til salget stenger, med solgte lodd og pott
 - klokka er 11 på stengedagen og under halvparten er solgt (ikke hvis salget stenger før 12)
+- det bare er 8 ledige ruter igjen (reserverte teller ikke som ledige), så lenge salget er åpent
 - alle vinnere er trukket, med vinnerliste, neste arrangør og beløpet som vippses videre
 
 Hver melding sendes bare én gang per runde (tabellen `notifications`). Tidsstyrte varsler sjekkes hvert minutt fra `instrumentation.ts`.

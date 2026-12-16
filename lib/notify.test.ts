@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openedWrappedLine, seasonGreeting, shouldNudge } from "./notify";
+import { FEW_LEFT, openedWrappedLine, seasonGreeting, shouldNudge, shouldWarnFewLeft } from "./notify";
 
 // Friday 2026-10-16, local time.
 const at = (h: number, m: number) => new Date(2026, 9, 16, h, m);
@@ -33,6 +33,23 @@ describe("shouldNudge", () => {
   it("leaves the last hour to the closing reminder, and closed sales alone", () => {
     expect(shouldNudge({ ...base, sales_close_at: closeAt(12) }, at(11, 0))).toBe(false);
     expect(shouldNudge({ ...base, sales_close_at: closeAt(10) }, at(11, 0))).toBe(false);
+  });
+});
+
+describe("shouldWarnFewLeft", () => {
+  const base = { sales_close_at: closeAt(15), free: FEW_LEFT, total: 36 };
+
+  it("warns at 8 free or fewer, but not when sold out", () => {
+    expect(shouldWarnFewLeft(base, at(11, 0))).toBe(true);
+    expect(shouldWarnFewLeft({ ...base, free: 1 }, at(11, 0))).toBe(true);
+    expect(shouldWarnFewLeft({ ...base, free: 9 }, at(11, 0))).toBe(false);
+    expect(shouldWarnFewLeft({ ...base, free: 0 }, at(11, 0))).toBe(false);
+    expect(shouldWarnFewLeft({ ...base, free: 0, total: 0 }, at(11, 0))).toBe(false);
+  });
+
+  it("only before sales close, and also without a deadline", () => {
+    expect(shouldWarnFewLeft(base, at(15, 0))).toBe(false);
+    expect(shouldWarnFewLeft({ ...base, sales_close_at: null }, at(11, 0))).toBe(true);
   });
 });
 
