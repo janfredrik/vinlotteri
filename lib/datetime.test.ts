@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atTime, fromLocalInput, isoWeek, isoWeekYear, nextWeekday, roundYear, toLocalInput } from "./datetime";
+import { atTime, fromLocalInput, isoWeek, isoWeekYear, moveLift, nextWeekday, retitle, roundYear, toLocalInput } from "./datetime";
 
 // vitest.config.mts pins TZ to Europe/Oslo.
 
@@ -47,6 +47,31 @@ describe("isoWeekYear", () => {
     expect(isoWeekYear(new Date(2027, 0, 1))).toEqual({ week: 53, year: 2026 }); // Friday
     expect(isoWeekYear(new Date(2027, 0, 8))).toEqual({ week: 1, year: 2027 });
     expect(isoWeekYear(new Date(2024, 11, 30))).toEqual({ week: 1, year: 2025 });
+  });
+});
+
+describe("retitle", () => {
+  it("moves a standard week title along with the date", () => {
+    expect(retitle("Uke 52 – 2026", "2027-01-08T15:00")).toBe("Uke 1 – 2027");
+    expect(retitle("Uke 52 – 2026", "2027-01-01T15:00")).toBe("Uke 53 – 2026");
+  });
+
+  it("keeps custom titles, and any title when the date is cleared", () => {
+    expect(retitle("Julelotteriet 2026", "2027-01-08T15:00")).toBe("Julelotteriet 2026");
+    expect(retitle("Uke 52 – 2026 (jul)", "2027-01-08T15:00")).toBe("Uke 52 – 2026 (jul)");
+    expect(retitle("Uke 52 – 2026", "")).toBe("Uke 52 – 2026");
+  });
+});
+
+describe("moveLift", () => {
+  it("follows the closing date and keeps its own time", () => {
+    expect(moveLift("2026-12-25T14:30", "2026-12-25T15:00", "2027-01-08T15:00")).toBe("2027-01-08T14:30");
+  });
+
+  it("stays when empty, on another day, or when the closing time is cleared", () => {
+    expect(moveLift("", "2026-12-25T15:00", "2027-01-08T15:00")).toBe("");
+    expect(moveLift("2026-12-24T12:00", "2026-12-25T15:00", "2027-01-08T15:00")).toBe("2026-12-24T12:00");
+    expect(moveLift("2026-12-25T14:30", "2026-12-25T15:00", "")).toBe("2026-12-25T14:30");
   });
 });
 
