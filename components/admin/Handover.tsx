@@ -67,7 +67,7 @@ export default function Handover({ state, onNext }: { state: AdminRoundState; on
         <label className="block text-sm font-medium">
           Vippsnummeret {organizer ? `til ${organizer.split(" ")[0]}` : ""}
           <input className={`${input} tabular-nums`} value={vipps} onChange={(e) => setVipps(e.target.value)} inputMode="numeric" autoComplete="off" />
-          <span className="mt-1 block text-xs font-normal text-plum/70">Kan fylles inn senere. Salget åpner først når det er på plass.</span>
+          <span className="mt-1 block text-xs font-normal text-plum/70">Kan fylles inn senere.</span>
         </label>
         <div className="sm:col-span-2">
           <button type="submit" disabled={busy} className={btn.primary}>

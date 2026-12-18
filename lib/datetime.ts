@@ -63,6 +63,27 @@ export function isoWeek(date: Date): number {
   return isoWeekYear(date).week;
 }
 
+/** The standard round title for a draw date: "Uke 1 – 2027". */
+export function weekTitle(date: Date): string {
+  const { week, year } = isoWeekYear(date);
+  return `Uke ${week} – ${year}`;
+}
+
+/** The title after the closing time is moved to `closes` (datetime-local): a standard week title
+ *  follows the date, a title somebody wrote themselves stays. */
+export function retitle(title: string, closes: string): string {
+  const date = new Date(closes);
+  if (Number.isNaN(date.getTime()) || !/^Uke \d{1,2} [–-] \d{4}$/.test(title.trim())) return title;
+  return weekTitle(date);
+}
+
+/** The per-person limit's lift time after the closing time moves (all datetime-local): on the same day
+ *  as the old closing time it moves to the new day and keeps its time; on another day it stays. */
+export function moveLift(lifts: string, oldCloses: string, closes: string): string {
+  if (!lifts || !closes || lifts.slice(0, 10) !== oldCloses.slice(0, 10)) return lifts;
+  return closes.slice(0, 10) + lifts.slice(10);
+}
+
 /** The year a round belongs to in history, stats and Årgang: the year its sales close (the draw
  *  Friday, local time), so a round set up in December for a January Friday counts for January.
  *  Imported history and rounds without a closing time fall back to created_at, which is either

@@ -263,8 +263,7 @@ function NextRoundPrompt({ latest }: { latest: RoundSummary }) {
         )}
       </p>
       <p className="mt-1 max-w-prose text-plum/80">
-        {latest.title || `Runde ${latest.id}`} er gjort opp, og {kr(latest.videre)} følger med videre. Start neste runde fra
-        avslutningen, så kommer pengene med.
+        {latest.title || `Runde ${latest.id}`} er gjort opp, og {kr(latest.videre)} følger med videre.
       </p>
       <Link href={`/admin/runde/${latest.id}?steg=stafett`} className={`${btn.primary} mt-5`}>
         Start neste runde <IconArrowRight />
