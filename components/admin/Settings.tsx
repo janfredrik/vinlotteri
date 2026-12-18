@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { patchRound, roundAction } from "@/lib/adminApi";
-import { fromLocalInput, toLocalInput } from "@/lib/datetime";
+import { fromLocalInput, moveLift, retitle, toLocalInput } from "@/lib/datetime";
 import type { AdminRoundState } from "@/lib/adminTypes";
 import { SEASONS, roundSeason, seasonInfo } from "@/lib/season";
 import DatePicker from "./DatePicker";
@@ -156,7 +156,11 @@ export default function Settings({
               </Field>
               <fieldset disabled={locked} className="contents">
               <Field label="Salget stenger" hint={form.sales_close_at ? undefined : "Tomt: salget stenges bare for hånd."}>
-                <DateTimeInput label="Salget stenger" clearable value={form.sales_close_at} onChange={(v) => set("sales_close_at", v)} />
+                <DateTimeInput label="Salget stenger" clearable value={form.sales_close_at} onChange={(v) => {
+                  set("title", retitle(form.title, v));
+                  set("restriction_lifts_at", moveLift(form.restriction_lifts_at, form.sales_close_at, v));
+                  set("sales_close_at", v);
+                }} />
               </Field>
               </fieldset>
             </div>

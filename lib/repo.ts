@@ -4,7 +4,7 @@ import { computeMoney } from "./money";
 import { makeSeed, seededRolls } from "./draw";
 import { vinmonopoletImage } from "./vinmonopolet";
 import { parseWishes, prizeOfDraw, settleCheck, skippedWinners, unclaimedPrizes } from "./phases";
-import { atTime, isoWeekYear, nextWeekday, roundYear } from "./datetime";
+import { atTime, nextWeekday, roundYear, weekTitle } from "./datetime";
 import { buildNameUses, type NameUse } from "./names";
 import { getLiveRoll } from "./liveRoll";
 import type {
@@ -246,9 +246,8 @@ export function createNextRound(
   const friday = nextWeekday(5);
   const winner = draws.find((d) => d.rank === 1 && d.winner_name)?.winner_name ?? undefined;
 
-  const { week, year } = isoWeekYear(friday);
   const roundId = createRound({
-    title: `Uke ${week} – ${year}`,
+    title: weekTitle(friday),
     ticket_price: prev.ticket_price,
     max_per_person: prev.max_per_person,
     restriction_lifts_at: atTime(friday, 14, 30),
